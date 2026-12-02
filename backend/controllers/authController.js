@@ -12,17 +12,11 @@ exports.registerUser = async (req, res) => {
 			return res.status(400).json({ message: 'Email already in use' });
 		}
 
-		const user = new User({ name, email, password });
+		// New users are marked verified on signup, so no verification email is sent
+		const user = new User({ name, email, password, verified: true });
 		await user.save();
 
-		// Create verification token
-		const verificationToken = jwt.sign({ id: user._id }, process.env.MY_JWT_SECRET, { expiresIn: '1d' });
-		const verificationLink = `${process.env.BASE_URL}/verify/${verificationToken}`;
-
-		// Send verification email
-		await sendEmail(user.email, 'Verify Your Email', `Click to verify your email: ${verificationLink}`);
-
-		res.status(201).json({ message: 'Registration successful! Please check your email to verify your account.' });
+		res.status(201).json({ message: 'Registration successful! You can now login.' });
 	} catch (err) {
 		res.status(500).json({ message: 'Server error', error: err.message });
 	}
